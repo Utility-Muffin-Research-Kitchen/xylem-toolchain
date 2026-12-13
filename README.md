@@ -21,8 +21,8 @@ Recorded by `scripts/sdk-manifest.sh` into `dist/xylem-sdk-linux-<arch>.txt`;
 
 | | |
 |---|---|
-| Source | xylem `4a7975a`, Buildroot 2026.02.3 |
-| Compiler | GCC 15.2.0 (C and C++), binutils 2.44 |
+| Source | xylem `927aae2`, Buildroot 2026.02.3 |
+| Compiler | GCC 15.2.0 (C and C++, OpenMP), binutils 2.44 |
 | C library | glibc 2.42 |
 | Kernel headers | 6.19.14 (xylem's kernel is 7.1.2) |
 | Tuple | `aarch64-buildroot-linux-gnu`, `-mcpu=cortex-a55` |
@@ -30,18 +30,18 @@ Recorded by `scripts/sdk-manifest.sh` into `dist/xylem-sdk-linux-<arch>.txt`;
 Libraries, all Buildroot 2026.02.3's packages:
 
 - SDL2 2.32.10 (Wayland, KMSDRM, GLES, ALSA, libudev), SDL2_image 2.8.12,
-  SDL2_ttf 2.24.0, SDL2_mixer 2.6.3;
+  SDL2_ttf 2.24.0, SDL2_mixer 2.6.3, SDL2_gfx 1.0.4, SDL2_net 2.2.0;
 - EGL, GLES 2/3 and GBM from Mesa 26.0.1 (softpipe), libdrm 2.4.131, the
   Vulkan 1.4.317 headers and loader;
 - wayland 1.24.0 (client, EGL, and the host `wayland-scanner`),
   wayland-protocols 1.45, libxkbcommon 1.9.2;
-- alsa-lib 1.2.15.3, PulseAudio 17.0's client libraries, eudev's libudev;
+- alsa-lib 1.2.15.3, PulseAudio 17.0's client libraries, OpenAL 1.24.3,
+  libsndfile 1.2.2, libogg 1.3.6, libvorbis 1.3.7, opus 1.6.1, opusfile 0.12,
+  mpg123 1.33.4, eudev's libudev;
 - sqlite 3.51.3 (FTS3), freetype 2.14.3, harfbuzz 12.3.2, libpng 1.6.58,
-  libjpeg-turbo 3.1.2, zlib, json-c 0.18, libcurl 8.20.0 with OpenSSL
-  3.6.2, CA certificates;
-- libxcrypt 4.5.2 with glibc's old API (`libcrypt.so.1`);
-- for the cores, as `mlp1-toolchain` has them: fmt 12.1.0, ICU 78.2, inih
-  62, pixman 0.46.4.
+  libjpeg-turbo 3.1.2, zlib, zstd 1.5.7, libcurl 8.20.0 with OpenSSL 3.6.2,
+  CA certificates;
+- libxcrypt 4.5.2 with glibc's old API (`libcrypt.so.1`).
 
 The set is `configs/leaf-sdk.fragment`; xylem's toolchain lines are
 `configs/xylem-base.fragment`. In the manifest, freetype2 (26.6.20) and
@@ -130,16 +130,18 @@ runs them:
 
 - a C program that links every C library in the set and calls each one
   (versions, an in-memory SQLite JSON query, curl's TLS backend, a SHA-512
-  `crypt`, inih, a zlib round trip, the Wayland half of `SDL_syswm.h`);
-- a C++ one against libstdc++, threads and fmt;
+  `crypt`, zlib and zstd round trips, OpenMP, the Wayland half of
+  `SDL_syswm.h`);
+- a C++ one against libstdc++ and threads;
 - a CMake one through the image's `Toolchain.cmake`, SDL2's own CMake
   package, CMake's Vulkan finder and `pkg_check_modules`.
 
 `scripts/verify-binary.sh` checks each binary: the loader must be
-`/lib/ld-linux-aarch64.so.1` and every `NEEDED` library must be in the
-sysroot; it prints the newest `GLIBC_` and `GLIBCXX_` versions used. The run
-goes through the sysroot's own loader and libraries, so it needs an arm64
-host (or qemu-user).
+`/lib/ld-linux-aarch64.so.1`, every `NEEDED` library must be in the sysroot,
+and no undefined symbol may come from Mesa 26's `libEGL.so.1` GL-interop
+extensions missing from the on-device Mali blob; it prints the newest
+`GLIBC_` and `GLIBCXX_` versions used. The run goes through the sysroot's
+own loader and libraries, so it needs an arm64 host (or qemu-user).
 
 `make smoke-leaf` builds real Leaf code against the image from clean
 `git archive` exports of the sibling checkouts (never the checkouts
@@ -155,9 +157,11 @@ either repository. Catastrophe's 26 warnings are the same as on
 (`internal/db/db.c` 2737, `internal/platform/game_display.h` 122). No
 binary needs a glibc symbol newer than 2.38.
 
-Catastrophe's Linux target calls `cc` by name, so `smoke-leaf.sh` puts a
-`cc` script on `PATH` that runs `$CC`. A symlink doesn't work: Buildroot's
-compiler wrapper finds the real compiler from the name it was called by.
+The image provides `/opt/xylem-toolchain/bin/cc` as a wrapper script calling
+`$CC` (a symlink does not work because Buildroot's compiler wrapper finds
+the real compiler from the name it was called by), and installs the shared
+Cortex-A55 build flags at `/opt/xylem-toolchain/umrk/umrk-build-flags.{env,mk}`
+(plus `mlp1-build-flags.{env,mk}` compatibility aliases).
 
 ## Matching the image
 

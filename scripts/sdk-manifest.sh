@@ -34,12 +34,13 @@ export PKG_CONFIG_SYSROOT_DIR="$sysroot"
 export PKG_CONFIG_LIBDIR="$sysroot/usr/lib/pkgconfig:$sysroot/usr/share/pkgconfig"
 pkgconf=$host/bin/pkg-config
 for module in \
-	sdl2 SDL2_image SDL2_ttf SDL2_mixer \
+	sdl2 SDL2_image SDL2_ttf SDL2_mixer SDL2_gfx SDL2_net \
 	egl glesv2 gbm libdrm vulkan \
 	wayland-client wayland-egl wayland-scanner wayland-protocols xkbcommon \
-	alsa libpulse libpulse-simple libudev \
-	sqlite3 freetype2 harfbuzz libpng libjpeg zlib json-c \
-	libcurl openssl libcrypt icu-uc fmt inih pixman-1
+	alsa libpulse libpulse-simple openal sndfile \
+	ogg vorbis vorbisfile opus opusfile libmpg123 libudev \
+	sqlite3 freetype2 harfbuzz libpng libjpeg zlib libzstd \
+	libcurl openssl libcrypt
 do
 	version=$("$pkgconf" --modversion "$module" 2>/dev/null || echo missing)
 	echo "pkg.$module=$version"
@@ -62,3 +63,8 @@ if [ -e "$sysroot/usr/lib/libcrypt.so.1" ]; then
 else
 	echo "libxcrypt.compat=none"
 fi
+
+case "$("$host/bin/$tuple-gcc" -fopenmp -print-file-name=libgomp.so.1 2>/dev/null || true)" in
+	*/*) echo "sdk.openmp=on" ;;
+	*) echo "sdk.openmp=off" ;;
+esac

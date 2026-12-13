@@ -8,13 +8,21 @@ ARG TARGETARCH
 COPY scripts/apt-install-retry.sh /usr/local/bin/apt-install-retry.sh
 
 RUN bash /usr/local/bin/apt-install-retry.sh \
+    autoconf \
+    automake \
     bash \
+    bison \
     ca-certificates \
     cmake \
     curl \
     file \
+    flex \
     git \
+    gperf \
+    libtool \
+    m4 \
     make \
+    meson \
     ninja-build \
     patch \
     pkg-config \
@@ -66,8 +74,16 @@ ENV PREFIX_LOCAL=/opt/umrk
 
 COPY toolchain-aarch64.cmake ${TOOLCHAIN_DIR}/Toolchain.cmake
 COPY xylem.ref scripts/sdk-manifest.sh scripts/verify-binary.sh ${TOOLCHAIN_DIR}/share/xylem-toolchain/
+COPY flags/umrk-build-flags.env flags/umrk-build-flags.mk ${TOOLCHAIN_DIR}/umrk/
 
-RUN mkdir -p "${PREFIX_LOCAL}/include" "${PREFIX_LOCAL}/lib"
+# Provide `cc` as a wrapper script rather than a symlink because Buildroot's
+# toolchain wrapper inspects argv[0], and install compatibility mlp1-build-flags
+# aliases under ${TOOLCHAIN_DIR}/umrk/.
+RUN printf '#!/bin/sh\nexec /opt/xylem-toolchain/bin/aarch64-buildroot-linux-gnu-gcc "$@"\n' > "${TOOLCHAIN_DIR}/bin/cc" \
+    && chmod 0755 "${TOOLCHAIN_DIR}/bin/cc" \
+    && cp "${TOOLCHAIN_DIR}/umrk/umrk-build-flags.env" "${TOOLCHAIN_DIR}/umrk/mlp1-build-flags.env" \
+    && cp "${TOOLCHAIN_DIR}/umrk/umrk-build-flags.mk" "${TOOLCHAIN_DIR}/umrk/mlp1-build-flags.mk" \
+    && mkdir -p "${PREFIX_LOCAL}/include" "${PREFIX_LOCAL}/lib"
 
 VOLUME /root/workspace
 WORKDIR /root/workspace
