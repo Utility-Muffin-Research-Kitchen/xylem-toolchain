@@ -21,7 +21,7 @@ Recorded by `scripts/sdk-manifest.sh` into `dist/xylem-sdk-linux-<arch>.txt`;
 
 | | |
 |---|---|
-| Source | xylem `927aae2`, Buildroot 2026.02.3 |
+| Source | xylem `df67c3a`, Buildroot 2026.02.3 |
 | Compiler | GCC 15.2.0 (C and C++, OpenMP), binutils 2.44 |
 | C library | glibc 2.42 |
 | Kernel headers | 6.19.14 (xylem's kernel is 7.1.2) |
@@ -47,6 +47,14 @@ The set is `configs/leaf-sdk.fragment`; xylem's toolchain lines are
 `configs/xylem-base.fragment`. In the manifest, freetype2 (26.6.20) and
 wayland-egl (18.1.0) show their pkg-config versions, which aren't the
 release numbers.
+
+Of the libraries above, `SDL2_gfx`, `SDL2_mixer`, `SDL2_net`, `openal`,
+`libogg`, `libvorbis`, `opus`, `opusfile`, `mpg123`, `zstd`, and OpenMP
+(`libgomp`) ship in xylem's root only with the PortMaster floor (`PORTMASTER=1`,
+the default from `xylem#16` onward). An app or emulator built against any of
+them requires a `PORTMASTER=1` image (or static linking); Leaf's own launcher,
+bundled paks, RetroArch cores, and standalone emulators do not dynamically link
+them.
 
 ## Image interface
 
