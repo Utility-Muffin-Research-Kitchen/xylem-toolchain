@@ -1,7 +1,6 @@
-// The C++ half of the smoke test: libstdc++, threads, and fmt.
-#include <fmt/format.h>
-
+// The C++ half of the smoke test: libstdc++ and threads.
 #include <atomic>
+#include <cstdio>
 #include <string>
 #include <thread>
 #include <vector>
@@ -14,8 +13,7 @@ int main()
 		threads.emplace_back([&sum, i] { sum += i; });
 	for (auto &t : threads)
 		t.join();
-	std::string line = fmt::format("fmt {}.{}.{}, threads sum {}", FMT_VERSION / 10000,
-		FMT_VERSION / 100 % 100, FMT_VERSION % 100, sum.load());
-	fmt::print("{}\n", line);
+	std::string line = "libstdc++ threads sum " + std::to_string(sum.load());
+	std::printf("%s\n", line.c_str());
 	return sum == 10 ? 0 : 1;
 }

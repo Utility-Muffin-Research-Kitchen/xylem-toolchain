@@ -15,7 +15,10 @@ fetch() {
 
 # The lines that decide the toolchain; BR2_CCACHE is left out on purpose
 pattern='^BR2_(aarch64|cortex_|ARM_FPU|ARM_INSTRUCTIONS|TOOLCHAIN_|GCC_|KERNEL_HEADERS|BINUTILS|GLIBC|GDB|ENABLE_LOCALE|OPTIMIZE|SSP_|RELRO|FORTIFY|PIC_PIE)'
-theirs=$(fetch buildroot/configs/rgdsplus_defconfig | grep -E "$pattern" | sort)
+theirs=$(
+	(fetch buildroot/common/common.config 2>/dev/null || fetch buildroot/configs/rgdsplus_defconfig) |
+		grep -E "$pattern" | sort
+)
 ours=$(grep -E "$pattern" "$root/configs/xylem-base.fragment" | sort)
 
 status=0

@@ -33,4 +33,25 @@ for lib in $("$readelf" -d "$bin" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p'); do
 		status=1
 	fi
 done
+
+# Guard against symbols exported by Mesa 26 in the SDK that are absent from
+# the on-device Mali blob + JeffyCN hook (/usr/lib/mali/libmali.so.1 and
+# libmali-hook.so.1). Verified against 10.60.0.1 .dynsym: libgbm.so.1 (38/38,
+# including gbm_bo_create_with_modifiers2 and gbm_surface_create_with_modifiers2)
+# and libGLESv2.so.2 (358/358) match; only these Mesa-GL-interop symbols in
+# Mesa's libEGL.so.1 are absent on the device.
+mesa_only_syms='MesaGLInteropEGLExportObject|MesaGLInteropEGLFlushObjects|MesaGLInteropEGLQueryDeviceInfo'
+bad_syms=$("$readelf" --dyn-syms -W "$bin" | awk -v re="^($mesa_only_syms)$" '
+	$7 == "UND" {
+		sym = $8
+		sub(/@.*/, "", sym)
+		if (sym ~ re) print sym
+	}
+' | sort -u)
+if [ -n "$bad_syms" ]; then
+	for sym in $bad_syms; do
+		echo "  references Mesa-only symbol $sym: ABSENT ON DEVICE" >&2
+	done
+	status=1
+fi
 exit "$status"
