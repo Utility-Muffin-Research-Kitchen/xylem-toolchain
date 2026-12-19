@@ -7,6 +7,8 @@ ARG TARGETARCH
 
 COPY scripts/apt-install-retry.sh /usr/local/bin/apt-install-retry.sh
 
+# g++ builds tools that run during a build (ICU's, for the EasyRPG core); what
+# goes on the device comes from the SDK's own compilers
 RUN bash /usr/local/bin/apt-install-retry.sh \
     autoconf \
     automake \
@@ -17,6 +19,7 @@ RUN bash /usr/local/bin/apt-install-retry.sh \
     curl \
     file \
     flex \
+    g++ \
     git \
     gperf \
     libtool \
