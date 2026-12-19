@@ -77,12 +77,12 @@ image's. `pkg-config` and `wayland-scanner` on `PATH` are the SDK's own.
 
 ## Published image
 
-The image is public on GHCR, for `linux/amd64` and `linux/arm64`. The first
-one, published by hand from `main` at `c376e7f` on 2026-11-25:
+The image is public on GHCR, for `linux/amd64` and `linux/arm64`. The latest
+one, published from `main` at `edd4175` on 2026-12-19:
 
 ```text
-ghcr.io/utility-muffin-research-kitchen/xylem-toolchain:sha-c376e7f
-ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:7d4e3f6114ce568d9af89eea6e5531546e014ca890013632eee77beabb5fd53f
+ghcr.io/utility-muffin-research-kitchen/xylem-toolchain:sha-edd4175
+ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:f9b553a3f140d283e55951b03fd6f7d849f8b1c9818e0ed3beab46c461d55bce
 ```
 
 Tags move (`main` follows the last publish from `main`, `latest` the last
@@ -90,9 +90,9 @@ Tags move (`main` follows the last publish from `main`, `latest` the last
 Docker gives it. On the same host and Docker, that ID stays the same:
 
 ```sh
-docker pull ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:7d4e3f6114ce568d9af89eea6e5531546e014ca890013632eee77beabb5fd53f
+docker pull ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:f9b553a3f140d283e55951b03fd6f7d849f8b1c9818e0ed3beab46c461d55bce
 docker image inspect --format '{{.Id}}' \
-  ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:7d4e3f6114ce568d9af89eea6e5531546e014ca890013632eee77beabb5fd53f
+  ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:f9b553a3f140d283e55951b03fd6f7d849f8b1c9818e0ed3beab46c461d55bce
 ```
 
 ## Using it
@@ -105,7 +105,7 @@ call its port makefile directly or it overwrites the stock build in
 
 ```sh
 image="$(docker image inspect --format '{{.Id}}' \
-  ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:7d4e3f6114ce568d9af89eea6e5531546e014ca890013632eee77beabb5fd53f)"
+  ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:f9b553a3f140d283e55951b03fd6f7d849f8b1c9818e0ed3beab46c461d55bce)"
 docker run --rm -v "$PWD/..":/workspace -w /workspace/Jawaka "$image" \
   make -f ports/mlp1/Makefile all BUILD=build/xylem
 ```
